@@ -1,5 +1,12 @@
 import type { Photo as PhotoT } from "@/data/credits";
 
+/**
+ * Asset prefix for subpath deployments (e.g. GitHub Pages project site at /bio-brown).
+ * Plain <img> URLs do not inherit Next's basePath automatically, so builds deployed
+ * under a subpath must set NEXT_PUBLIC_BASE_PATH=/bio-brown. Empty (default) for root deployments.
+ */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 /** Responsive, lazy-loaded reference photograph with attribution. Never labelled as the prototype. */
 export default function Photo({
   photo,
@@ -25,8 +32,8 @@ export default function Photo({
       <div className="relative overflow-hidden bg-cream" style={{ aspectRatio: aspect ?? `${photo.w} / ${photo.h}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/images/${photo.file}.jpg`}
-          srcSet={`/images/${photo.file}-sm.jpg 640w, /images/${photo.file}.jpg 1400w`}
+          src={`${basePath}/images/${photo.file}.jpg`}
+          srcSet={`${basePath}/images/${photo.file}-sm.jpg 640w, ${basePath}/images/${photo.file}.jpg 1400w`}
           sizes={sizes}
           alt={photo.alt}
           width={photo.w}
