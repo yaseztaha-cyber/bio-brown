@@ -103,7 +103,7 @@ export default function Results() {
       <h1 className="font-pixel mt-3 text-[clamp(3rem,9vw,6.2rem)]">THE DIFFERENCE IS IN THE DATA.</h1>
       <p className="mt-4 max-w-3xl text-[18px] text-graphite">
         The reported {RECORDED_DURATION_H}-hour comparison between the <strong className="text-ink">six-perforation prototype</strong>, the{" "}
-        <strong className="text-ink">unwrapped control</strong> and the <strong className="text-ink">sealed initial design</strong>, at {AMBIENT_TEMP_C.toLowerCase()}.
+        <strong className="text-ink">control</strong> and the <strong className="text-ink">sealed initial design</strong>, at {AMBIENT_TEMP_C.toLowerCase()}.
         Historical research results live here — separate from the live sensor dashboard, which keeps showing real device data.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
@@ -135,7 +135,7 @@ export default function Results() {
             </p>
             <p className="font-pixel mt-2 text-[2rem] text-white">LOWER RELATIVE MASS LOSS</p>
             <p className="mt-3 max-w-xl text-[16px] text-white/80">
-              Six-perforation prototype: <strong className="text-white">{massLossPct120h.prototype.toFixed(1)}%</strong> · Unwrapped control:{" "}
+              Six-perforation prototype: <strong className="text-white">{massLossPct120h.prototype.toFixed(1)}%</strong> · Control:{" "}
               <strong className="text-white">{massLossPct120h.unwrapped.toFixed(1)}%</strong>
             </p>
           </div>
@@ -165,17 +165,17 @@ export default function Results() {
       {/* ---------- mass loss endpoints ---------- */}
       <section className="pixel-card mt-8 p-4 sm:p-6" aria-labelledby="massloss-h">
         <h2 id="massloss-h" className="flex items-center gap-2 text-[18px] font-extrabold">
-          <Scale size={22} aria-hidden /> Mass loss after 120 hours <span className="text-[14px] font-semibold text-graphite">(prototype vs unwrapped)</span>
+          <Scale size={22} aria-hidden /> Mass loss after 120 hours <span className="text-[14px] font-semibold text-graphite">(prototype vs control)</span>
         </h2>
         <div className="mt-5 space-y-5">
           <EndpointBar label="Six-perforation prototype" detail="" value={massLossPct120h.prototype} unit="%" max={massLossPct120h.unwrapped} color={PROTO} tag="Reported endpoint · results document" />
-          <EndpointBar label="Unwrapped control" detail="no packaging" value={massLossPct120h.unwrapped} unit="%" max={massLossPct120h.unwrapped} color={UNWRAPPED} tag="Reported endpoint · results document" />
-          <EndpointBar label="Sealed initial design" detail="different comparison — for context" value={DATA.control.massLoss[5]} unit="%" max={massLossPct120h.unwrapped} color={SEALED} tag="Recorded dashboard series · sealed ≠ unwrapped" />
+          <EndpointBar label="Control" detail="no packaging" value={massLossPct120h.unwrapped} unit="%" max={massLossPct120h.unwrapped} color={UNWRAPPED} tag="Reported endpoint · results document" />
+          <EndpointBar label="Sealed initial design" detail="different comparison — for context" value={DATA.control.massLoss[5]} unit="%" max={massLossPct120h.unwrapped} color={SEALED} tag="Recorded dashboard series · sealed ≠ control" />
         </div>
         <p className="mt-4 border-t-2 border-dashed border-ink/20 pt-3 text-[14px] text-graphite">
-          The sealed design&apos;s 4.3% is its own recorded value from the sensor dataset. It must not be confused with the unwrapped control&apos;s reported 11.8% — the 79.7% figure compares the prototype against the{" "}
-          <strong className="text-ink">unwrapped</strong> control only. The prototype&apos;s recorded mass-loss progression (0 → 0.4 → 0.9 → 1.4 → 1.9 → 2.4%) is plotted in the seven-day timeline below and in full on the{" "}
-          <Link href="/dashboard" className="font-bold text-ink underline underline-offset-2">sensor dashboard</Link>. No intermediate unwrapped checkpoints were reported, so none are drawn.
+          The sealed design&apos;s 4.3% is its own recorded value from the sensor dataset. It must not be confused with the control&apos;s reported 11.8% — the 79.7% figure compares the prototype against the{" "}
+          <strong className="text-ink">control</strong> only. The prototype&apos;s recorded mass-loss progression (0 → 0.4 → 0.9 → 1.4 → 1.9 → 2.4%) is plotted in the seven-day timeline below and in full on the{" "}
+          <Link href="/dashboard" className="font-bold text-ink underline underline-offset-2">sensor dashboard</Link>. No intermediate control checkpoints were reported, so none are drawn.
         </p>
       </section>
 
@@ -185,10 +185,10 @@ export default function Results() {
           <h2 id="deltae-h" className="flex items-center gap-2 text-[18px] font-extrabold">
             <FlaskConical size={22} aria-hidden /> Surface colour difference ΔE
           </h2>
-          <p className="mt-1 text-[14px] text-graphite">Reported ΔE at 120 hours — prototype vs unwrapped control. Lower means the surface colour moved less from its starting appearance.</p>
+          <p className="mt-1 text-[14px] text-graphite">Reported ΔE at 120 hours — prototype vs control. Lower means the surface colour moved less from its starting appearance.</p>
           <div className="mt-5 space-y-5">
             <EndpointBar label="Six-perforation prototype" detail="" value={deltaE120h.prototype} unit="ΔE" max={deltaE120h.unwrapped} color={PROTO} tag="Reported endpoint" />
-            <EndpointBar label="Unwrapped control" detail="" value={deltaE120h.unwrapped} unit="ΔE" max={deltaE120h.unwrapped} color={UNWRAPPED} tag="Reported endpoint" />
+            <EndpointBar label="Control" detail="" value={deltaE120h.unwrapped} unit="ΔE" max={deltaE120h.unwrapped} color={UNWRAPPED} tag="Reported endpoint" />
           </div>
           <p className="mt-4 border-t-2 border-dashed border-ink/20 pt-3 text-[14px] text-graphite">
             <strong className="text-ink">Method note:</strong> the original image-measurement procedure behind these ΔE values is not fully documented. They are reported surface colour differences; on their own they do not establish freshness or food safety.
@@ -201,7 +201,7 @@ export default function Results() {
             <Droplets size={22} aria-hidden /> Humidity progression
           </h2>
           <p className="mt-1 text-[14px] text-graphite">
-            This is the <strong className="text-ink">prototype vs sealed</strong> comparison (not vs unwrapped): prototype {humidityPct.prototype.initial}% → {humidityPct.prototype.final}%, sealed {humidityPct.sealed.initial}% → {humidityPct.sealed.final}% RH. The sealed box saturated; condensation followed.
+            This is the <strong className="text-ink">prototype vs sealed</strong> comparison (not vs control): prototype {humidityPct.prototype.initial}% → {humidityPct.prototype.final}%, sealed {humidityPct.sealed.initial}% → {humidityPct.sealed.final}% RH. The sealed box saturated; condensation followed.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 text-center">
             {[

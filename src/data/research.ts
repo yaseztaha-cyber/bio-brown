@@ -7,7 +7,7 @@
  * Every value here carries its own provenance:
  *
  *  - "reported-endpoint"   endpoint values reported in the BIO BROWN results document
- *                          (mass loss and ΔE for the unwrapped control exist ONLY as
+ *                          (mass loss and ΔE for the control exist ONLY as
  *                          endpoints — no intermediate series was reported, so none is invented here)
  *  - "recorded"            measured during the original 120-hour experiment
  *  - "projected"           trend-based Day 6–7 extension (NOT measured, NOT validated)
@@ -36,7 +36,7 @@ export type TrialCondition = "prototype" | "sealed" | "unwrapped";
 export const TRIAL_LABEL: Record<TrialCondition, string> = {
   prototype: "Six-perforation prototype",
   sealed: "Sealed initial design",
-  unwrapped: "Unwrapped control",
+  unwrapped: "Control",
 };
 
 export const TRIAL_DETAIL: Record<TrialCondition, string> = {
@@ -62,9 +62,9 @@ export const TRIAL_COLOR: Record<TrialCondition, string> = {
 /* ------------------------------------------------------------------ */
 
 export interface ReportedEndpoints {
-  /** Mass loss after 120 hours (%). Prototype vs unwrapped control. */
+  /** Mass loss after 120 hours (%). Prototype vs control. */
   massLossPct120h: { prototype: number; unwrapped: number };
-  /** Reported surface colour difference ΔE at 120 hours. Prototype vs unwrapped control. */
+  /** Reported surface colour difference ΔE at 120 hours. Prototype vs control. */
   deltaE120h: { prototype: number; unwrapped: number };
   /** Initial → final relative humidity (%). Prototype vs SEALED design (different comparison). */
   humidityPct: { prototype: { initial: number; final: number }; sealed: { initial: number; final: number } };
@@ -152,7 +152,7 @@ export const PROTOTYPE_OBSERVATIONS: readonly ObservationStep[] = deepFreeze([
  *
  * The numeric values below are identical to the dashboard's recorded series
  * (prototype and sealed control in `src/data/experiment.ts`). The results
- * document presents the second column against an unwrapped control; because
+ * document presents the second column against the control; because
  * the values coincide exactly with the sealed-control series, the condition
  * label for column two must be verified — this page shows both labels and
  * does not silently choose one.
@@ -168,7 +168,7 @@ export const RECORDED_CABBAGE_SERIES = deepFreeze({
   identityNote:
     "An earlier project presentation identified this historical indicator series as Butterfly Pea, while the corrected BIO BROWN results document identifies the six observations as red cabbage anthocyanin. The original strip identity requires verification against the source photographs and records; this series is shown as reported, with the conflict disclosed rather than concealed.",
   labelNote:
-    "The reported control values are numerically identical to the sealed-control red cabbage series in the sensor dashboard dataset. Whether the results-document column describes the sealed design or an unwrapped control requires verification against the original trial records, so both candidate labels are shown.",
+    "The reported control values are numerically identical to the sealed-control red cabbage series in the sensor dashboard dataset. Whether the results-document column describes the sealed design or the control requires verification against the original trial records, so both candidate labels are shown.",
 });
 
 /* ------------------------------------------------------------------ */

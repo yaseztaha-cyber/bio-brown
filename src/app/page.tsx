@@ -44,7 +44,7 @@ export default function HomePage() {
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[12px] text-graphite">*Prototype vs unwrapped control at 120 h — see Experimental Results for the calculation.</p>
+            <p className="mt-2 text-[12px] text-graphite">*Prototype vs control at 120 h — see Experimental Results for the calculation.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/dashboard" className="btn btn-primary !px-6 !py-3 text-[17px]">
                 Open the dashboard <ArrowRight size={20} strokeWidth={3} />
@@ -112,7 +112,7 @@ export default function HomePage() {
             <p className="pixel-text mt-4 text-[clamp(3.5rem,9vw,6rem)] leading-none text-turmeric">79.7%</p>
             <p className="font-pixel mt-2 text-[1.8rem]">LOWER RELATIVE MASS LOSS</p>
             <p className="mt-3 max-w-md text-[15px] text-white/75">
-              Six-perforation prototype vs unwrapped control after 120 hours (2.4% vs 11.8% mass loss) — a relative reduction in reported mass loss, with the full calculation shown.
+              Six-perforation prototype vs control after 120 hours (2.4% vs 11.8% mass loss) — a relative reduction in reported mass loss, with the full calculation shown.
             </p>
           </div>
           <div className="space-y-4">

@@ -70,12 +70,12 @@ export default function Methodology() {
             <tbody className="[&>tr]:border-b [&>tr]:border-ink/20">
               <tr><td className="px-3 py-2 font-bold">Six-perforation prototype</td><td className="px-3 py-2">BIO BROWN box with six ventilation openings</td><td className="px-3 py-2">All of them (the revised design)</td></tr>
               <tr><td className="px-3 py-2 font-bold">Sealed initial design</td><td className="px-3 py-2">Box with zero ventilation openings</td><td className="px-3 py-2">Humidity, MQ-135, observation sequence</td></tr>
-              <tr><td className="px-3 py-2 font-bold">Unwrapped control</td><td className="px-3 py-2">Cauliflower without packaging</td><td className="px-3 py-2">Mass-loss and ΔE endpoints only</td></tr>
+              <tr><td className="px-3 py-2 font-bold">Control</td><td className="px-3 py-2">Cauliflower without packaging</td><td className="px-3 py-2">Mass-loss and ΔE endpoints only</td></tr>
             </tbody>
           </table>
         </div>
         <p>
-          Duration: <strong className="text-ink">120 hours</strong> (checkpoints at 0, 24, 48, 72, 96 and 120 h). Reported ambient temperature: <strong className="text-ink">{AMBIENT_TEMP_C}</strong>. The three conditions are never pooled: each chart on the Results page states which pair is being compared, because the unwrapped control has no sensor series and the sealed design has no unwrapped mass-loss endpoint.
+          Duration: <strong className="text-ink">120 hours</strong> (checkpoints at 0, 24, 48, 72, 96 and 120 h). Reported ambient temperature: <strong className="text-ink">{AMBIENT_TEMP_C}</strong>. The three conditions are never pooled: each chart on the Results page states which pair is being compared, because the control has no sensor series and the sealed design has no control mass-loss endpoint.
         </p>
       </Section>
 
@@ -90,8 +90,8 @@ export default function Methodology() {
 
       <Section id="m-metrics" badge="C · METRIC DEFINITIONS" title="What each number means">
         <dl className="space-y-3 text-ink">
-          <div><dt className="font-extrabold">Mass loss (%)</dt><dd className="text-graphite">Percentage of initial cauliflower mass lost by each checkpoint. Endpoints: prototype {REPORTED_ENDPOINTS.massLossPct120h.prototype.toFixed(1)}%, unwrapped {REPORTED_ENDPOINTS.massLossPct120h.unwrapped.toFixed(1)}% → {((11.8 - 2.4) / 11.8 * 100).toFixed(1)}% lower relative mass loss (a relative reduction in mass loss — nothing more).</dd></div>
-          <div><dt className="font-extrabold">Surface colour difference ΔE</dt><dd className="text-graphite">Reported overall colour change of the cauliflower surface at 120 h: prototype {REPORTED_ENDPOINTS.deltaE120h.prototype.toFixed(1)}, unwrapped {REPORTED_ENDPOINTS.deltaE120h.unwrapped.toFixed(1)}. The original image-measurement procedure is not fully documented, so these values are reported as-is and cannot independently establish freshness or safety.</dd></div>
+          <div><dt className="font-extrabold">Mass loss (%)</dt><dd className="text-graphite">Percentage of initial cauliflower mass lost by each checkpoint. Endpoints: prototype {REPORTED_ENDPOINTS.massLossPct120h.prototype.toFixed(1)}%, control {REPORTED_ENDPOINTS.massLossPct120h.unwrapped.toFixed(1)}% → {((11.8 - 2.4) / 11.8 * 100).toFixed(1)}% lower relative mass loss (a relative reduction in mass loss — nothing more).</dd></div>
+          <div><dt className="font-extrabold">Surface colour difference ΔE</dt><dd className="text-graphite">Reported overall colour change of the cauliflower surface at 120 h: prototype {REPORTED_ENDPOINTS.deltaE120h.prototype.toFixed(1)}, control {REPORTED_ENDPOINTS.deltaE120h.unwrapped.toFixed(1)}. The original image-measurement procedure is not fully documented, so these values are reported as-is and cannot independently establish freshness or safety.</dd></div>
           <div><dt className="font-extrabold">Relative humidity (% RH)</dt><dd className="text-graphite">DHT11 air humidity inside the box. Prototype vs sealed comparison: {REPORTED_ENDPOINTS.humidityPct.prototype.initial}% → {REPORTED_ENDPOINTS.humidityPct.prototype.final}% vs {REPORTED_ENDPOINTS.humidityPct.sealed.initial}% → {REPORTED_ENDPOINTS.humidityPct.sealed.final}%.</dd></div>
           <div><dt className="font-extrabold">MQ-135 raw ADC</dt><dd className="text-graphite">Raw sensor counts ({REPORTED_ENDPOINTS.mq135RawAdc.prototype.initial} → {REPORTED_ENDPOINTS.mq135RawAdc.prototype.final} prototype; {REPORTED_ENDPOINTS.mq135RawAdc.sealed.initial} → {REPORTED_ENDPOINTS.mq135RawAdc.sealed.final} sealed). The MQ-135 responds to many gases and to humidity/temperature; without selective calibration these counts are not a concentration of anything specific.</dd></div>
           <div><dt className="font-extrabold">Indicator estimated pH</dt><dd className="text-graphite">≈ pH inferred from indicator colour against a reference progression. Approximate, formulation-dependent, and never a pH-meter measurement.</dd></div>
