@@ -44,7 +44,7 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`flex shrink-0 items-center gap-2 rounded-full border-[3px] px-3 py-1.5 text-[15px] font-bold no-underline transition-colors ${
-                  active ? "border-ink bg-ink text-white" : "border-transparent text-ink hover:border-ink hover:bg-white"
+                  active ? "border-ink bg-ink text-white shadow-[3px_3px_0_#FF5E24]" : "border-transparent text-ink hover:border-ink hover:bg-white"
                 }`}
               >
                 <Icon size={17} strokeWidth={2.5} aria-hidden />

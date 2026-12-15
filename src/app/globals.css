@@ -46,6 +46,24 @@ body {
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 0.95;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 3px solid var(--cream);
 }
 .pixel-text {
   font-family: var(--font-display);
@@ -58,6 +76,23 @@ body {
   background: #fff;
   border: 3px solid var(--ink);
   box-shadow: 6px 6px 0 var(--ink);
+  transition: transform 0.15s steps(3), box-shadow 0.15s steps(3);
+}
+.pixel-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.pixel-card-flat img {
+  transition: transform 0.45s ease;
+}
+.pixel-card-flat:hover img {
+  transform: scale(1.03);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-card:hover,
+  .pixel-card-flat:hover img {
+    transform: none;
+  }
 }
 .pixel-card-flat {
   background: #fff;

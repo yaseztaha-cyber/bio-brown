@@ -226,6 +226,8 @@ export default function Dashboard() {
       {/* ---------- sensor cards ---------- */}
       <div className="mt-10 flex items-center gap-3">
         <Sprite name="dht11" size={4} />
+        <Sprite name="mq135" size={4} className="hidden sm:block" />
+        <Sprite name="loadcell" size={4} className="hidden sm:block" />
         <h2 className="font-pixel text-[2.6rem]">Sensor readings · {HOURS[day]} h</h2>
       </div>
       <p className="mt-1 text-[14px] text-graphite">

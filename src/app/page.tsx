@@ -32,6 +32,19 @@ export default function HomePage() {
             <p className="mt-5 max-w-xl text-[17px] text-graphite">
               A smart cauliflower packaging prototype combining moisture management, natural pH-responsive indicators, electronic sensors, and AI-assisted image analysis.
             </p>
+            <dl className="mt-6 grid max-w-xl grid-cols-3 gap-3" aria-label="Study highlights">
+              {[
+                ["120 h", "recorded comparison"],
+                ["79.7%", "lower mass loss*"],
+                ["2", "natural indicators"],
+              ].map(([v, l]) => (
+                <div key={l} className="border-[3px] border-ink bg-white px-3 py-2 shadow-[4px_4px_0_#101828]">
+                  <dd className="pixel-text text-[1.9rem] leading-none">{v}</dd>
+                  <dt className="mt-1 text-[12px] font-bold uppercase tracking-wide text-graphite">{l}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-[12px] text-graphite">*Prototype vs unwrapped control at 120 h — see Experimental Results for the calculation.</p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/dashboard" className="btn btn-primary !px-6 !py-3 text-[17px]">
                 Open the dashboard <ArrowRight size={20} strokeWidth={3} />
