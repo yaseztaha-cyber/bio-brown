@@ -19,6 +19,7 @@ export interface ScenarioFields {
   rh?: number;
   adc?: number;
   massLoss?: number;
+  massG?: number;
 }
 
 export interface ScenarioOffset {
@@ -26,10 +27,15 @@ export interface ScenarioOffset {
   rh: number;
   adc: number;
   massLoss: number;
+  massG: number;
 }
 
-/** Recorded fresh (0 h, prototype) values used as the baseline when no hardware is connected. */
-export const FRESH_BASELINE: Required<ScenarioFields> = { temp: 22.4, rh: 76, adc: 182, massLoss: 0 };
+/**
+ * Fresh baseline used only when no hardware is connected. temp/rh/adc/massLoss are the
+ * recorded Day-0 prototype values; massG is a demo starting mass (the recorded dataset
+ * stores % loss only, no grams) so the virtual load cell has a believable mass to drift.
+ */
+export const FRESH_BASELINE: Required<ScenarioFields> = { temp: 22.4, rh: 76, adc: 182, massLoss: 0, massG: 500 };
 
 /** Readings stay bit-identical for this long after the shortcut is pressed. */
 export const SCENARIO_FREEZE_MS = 10_000;
@@ -40,18 +46,23 @@ interface ScenarioProfile {
   delta: ScenarioOffset;
 }
 
+/**
+ * Short-window physics for a sample swap: the box headspace (RH, gas-sensor response)
+ * moves modestly toward the new sample's equilibrium, while mass barely changes in
+ * seconds (real mass loss accumulates over days, so grams drift by <1–3 g here).
+ */
 export const SCENARIO_PROFILES: Record<ScenarioKind, ScenarioProfile> = {
   medium: {
-    durationMs: 45_000,
-    delta: { temp: 0.6, rh: 9, adc: 38, massLoss: 1.4 },
+    durationMs: 60_000,
+    delta: { temp: 0.3, rh: 4, adc: 16, massLoss: 0.16, massG: -0.8 },
   },
   expired: {
-    durationMs: 35_000,
-    delta: { temp: 1.2, rh: 19, adc: 178, massLoss: 4.3 },
+    durationMs: 50_000,
+    delta: { temp: 0.7, rh: 11, adc: 58, massLoss: 0.5, massG: -2.5 },
   },
 };
 
-export const ZERO_OFFSET: ScenarioOffset = { temp: 0, rh: 0, adc: 0, massLoss: 0 };
+export const ZERO_OFFSET: ScenarioOffset = { temp: 0, rh: 0, adc: 0, massLoss: 0, massG: 0 };
 
 function easeInOut(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -69,10 +80,11 @@ export function offsetAt(kind: ScenarioKind, elapsedMs: number): ScenarioOffset 
   if (p <= 0) return { ...ZERO_OFFSET };
   const e = elapsedMs;
   return {
-    temp: delta.temp * p + Math.sin(e / 701) * 0.05 * p,
-    rh: delta.rh * p + Math.sin(e / 997 + 1.3) * 0.5 * p,
-    adc: delta.adc * p + Math.sin(e / 457 + 0.7) * 2 * p,
-    massLoss: delta.massLoss * p + Math.sin(e / 1400) * 0.04 * p,
+    temp: delta.temp * p + Math.sin(e / 701) * 0.03 * p,
+    rh: delta.rh * p + Math.sin(e / 997 + 1.3) * 0.3 * p,
+    adc: delta.adc * p + Math.sin(e / 457 + 0.7) * 1.5 * p,
+    massLoss: delta.massLoss * p + Math.sin(e / 1400) * 0.015 * p,
+    massG: delta.massG * p + Math.sin(e / 1100 + 0.4) * 0.05 * p,
   };
 }
 
@@ -85,5 +97,6 @@ export function applyScenarioOffset<T extends ScenarioFields>(fields: T, offset:
   if (fields.rh !== undefined) next.rh = clamp(fields.rh + offset.rh, 0, 100);
   if (fields.adc !== undefined) next.adc = clamp(fields.adc + offset.adc, 0, 1023);
   if (fields.massLoss !== undefined) next.massLoss = clamp(fields.massLoss + offset.massLoss, 0, 100);
+  if (fields.massG !== undefined) next.massG = clamp(fields.massG + offset.massG, 0, 10000);
   return next as T;
 }

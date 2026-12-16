@@ -31,6 +31,8 @@ export interface LiveReading {
   adc?: number;
   /** Optional mass loss in % (requires a load cell in the firmware). */
   massLoss?: number;
+  /** Optional absolute mass in grams from the load cell (`mass_g` / `grams` packet keys). */
+  massG?: number;
   /** Optional device uptime in ms (`ms` key in the JSON packet). */
   deviceMs?: number;
 }
@@ -119,7 +121,7 @@ export function useLiveState(): LiveState {
 
 const NUMBER = /^-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/;
 
-type LiveField = "temp" | "rh" | "adc" | "massLoss";
+type LiveField = "temp" | "rh" | "adc" | "massLoss" | "massG";
 
 const ALIASES: Record<string, LiveField> = {
   temp: "temp",
@@ -142,6 +144,12 @@ const ALIASES: Record<string, LiveField> = {
   mass: "massLoss",
   massloss: "massLoss",
   weightloss: "massLoss",
+  massg: "massG",
+  grams: "massG",
+  gram: "massG",
+  massgrams: "massG",
+  weightg: "massG",
+  weightgrams: "massG",
 };
 
 function normalizeKey(key: string): string {
@@ -182,12 +190,14 @@ function makeReading(fields: Partial<Record<LiveField, number>>, deviceMs?: numb
   if (inRange(fields.rh, 0, 100)) reading.rh = fields.rh;
   if (inRange(fields.adc, 0, 65535)) reading.adc = fields.adc;
   if (inRange(fields.massLoss, -100, 100)) reading.massLoss = fields.massLoss;
+  if (inRange(fields.massG, 0, 10000)) reading.massG = fields.massG;
   if (inRange(deviceMs, 0, Number.MAX_SAFE_INTEGER)) reading.deviceMs = deviceMs;
   if (
     reading.temp === undefined &&
     reading.rh === undefined &&
     reading.adc === undefined &&
-    reading.massLoss === undefined
+    reading.massLoss === undefined &&
+    reading.massG === undefined
   ) {
     return null;
   }
@@ -596,7 +606,7 @@ export function resetLiveHistory() {
 
 /** CSV export of the captured session, one row per packet. */
 export function buildLiveCsv(history: readonly LiveReading[]): string {
-  const header = "received_at,iso_time,temp_c,relative_humidity_percent,mq135_adc,mass_loss_percent";
+  const header = "received_at,iso_time,temp_c,relative_humidity_percent,mq135_adc,mass_loss_percent,mass_g";
   const rows = history.map((r) =>
     [
       r.receivedAt,
@@ -605,6 +615,7 @@ export function buildLiveCsv(history: readonly LiveReading[]): string {
       r.rh ?? "",
       r.adc ?? "",
       r.massLoss ?? "",
+      r.massG ?? "",
     ].join(","),
   );
   return [header, ...rows].join("\n");

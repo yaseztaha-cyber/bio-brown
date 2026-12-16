@@ -232,11 +232,12 @@ export default function LiveDashboard() {
       rh: hw?.rh ?? virt?.rh ?? FRESH_BASELINE.rh,
       adc: hw?.adc ?? virt?.adc ?? FRESH_BASELINE.adc,
       massLoss: hw?.massLoss ?? virt?.massLoss ?? FRESH_BASELINE.massLoss,
+      massG: hw?.massG ?? virt?.massG ?? FRESH_BASELINE.massG,
     };
     const startedAt = Date.now();
     setScenario({ kind, startedAt, base, anchorAdc: base.adc });
     setScenarioOffset({ ...ZERO_OFFSET });
-    const first: LiveReading = { receivedAt: startedAt, temp: base.temp, rh: base.rh, adc: base.adc, massLoss: base.massLoss };
+    const first: LiveReading = { receivedAt: startedAt, temp: base.temp, rh: base.rh, adc: base.adc, massLoss: base.massLoss, massG: base.massG };
     virtualRef.current = first;
     setVirtualReading(first);
     setVirtualHistory([first]);
@@ -530,14 +531,16 @@ export default function LiveDashboard() {
               color={COLOR.anth}
             />
             <MetricCard
-              title="Load cell · Mass loss"
+              title="Load cell · Mass"
               icon={<Sprite name="loadcell" size={4} />}
-              value={reading.massLoss !== undefined ? reading.massLoss.toFixed(1) : "—"}
-              unit={reading.massLoss !== undefined ? "%" : undefined}
+              value={reading.massG !== undefined ? reading.massG.toFixed(1) : reading.massLoss !== undefined ? reading.massLoss.toFixed(1) : "—"}
+              unit={reading.massG !== undefined ? "g" : reading.massLoss !== undefined ? "%" : undefined}
               sub={
-                reading.massLoss !== undefined
-                  ? "Mass loss reported by the load cell in this packet."
-                  : "Not included in the last packet — add a `mass` field to your firmware packet to stream load-cell data."
+                reading.massG !== undefined
+                  ? `Load-cell mass${reading.massLoss !== undefined ? ` · ${reading.massLoss.toFixed(1)}% loss` : ""}.`
+                  : reading.massLoss !== undefined
+                    ? "Mass loss (%) reported by the load cell in this packet."
+                    : "Not included in the last packet — add `mass_g` (grams) or `mass` (% loss) to your firmware packet."
               }
               color={COLOR.turmeric}
             />

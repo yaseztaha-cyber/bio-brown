@@ -339,8 +339,8 @@ test("live capture exports a stable CSV", () => {
     { receivedAt: 1000, rh: 76 },
   ]);
   const lines = csv.split("\n");
-  assert.equal(lines[0], "received_at,iso_time,temp_c,relative_humidity_percent,mq135_adc,mass_loss_percent");
+  assert.equal(lines[0], "received_at,iso_time,temp_c,relative_humidity_percent,mq135_adc,mass_loss_percent,mass_g");
   assert.equal(lines.length, 3);
   assert.ok(lines[1].includes("1970-01-01T00:00:00.000Z,22.4,,182,"));
-  assert.ok(lines[2].endsWith(",76,,"));
+  assert.ok(lines[2].endsWith(",76,,,"));
 });

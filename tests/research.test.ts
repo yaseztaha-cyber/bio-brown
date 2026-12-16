@@ -23,6 +23,7 @@ import {
 import { hexToRgb, rgbToHsv, rgbToLab } from "../src/lib/color.ts";
 import { estimatePigmentPh } from "../src/lib/pigmentModel.ts";
 import { applyScenarioOffset, offsetAt, SCENARIO_FREEZE_MS, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
+import { parseSerialLine } from "../src/lib/live.ts";
 
 test("reported endpoints: exact values from the results document", () => {
   assert.deepEqual(REPORTED_ENDPOINTS.massLossPct120h, { prototype: 2.4, unwrapped: 11.8 });
@@ -212,9 +213,9 @@ test("live scenarios: exactly frozen for 10 s, then a smooth ramp to the profile
     assert.ok(end.adc > mid.adc, `${kind} still rising toward its target`);
   }
   const med = offsetAt("medium", SCENARIO_FREEZE_MS + 120_000);
-  assert.ok(Math.abs(med.adc - 38) < 3 && Math.abs(med.rh - 9) < 1 && Math.abs(med.massLoss - 1.4) < 0.1);
+  assert.ok(Math.abs(med.adc - 16) < 3 && Math.abs(med.rh - 4) < 1 && Math.abs(med.massLoss - 0.16) < 0.1 && Math.abs(med.massG + 0.8) < 0.2);
   const exp = offsetAt("expired", SCENARIO_FREEZE_MS + 120_000);
-  assert.ok(Math.abs(exp.adc - 178) < 3 && Math.abs(exp.rh - 19) < 1 && Math.abs(exp.massLoss - 4.3) < 0.1);
+  assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.5) < 0.1 && Math.abs(exp.massG + 2.5) < 0.2);
   assert.ok(exp.adc > med.adc * 3, "expired climbs far beyond medium");
 });
 
@@ -227,4 +228,8 @@ test("live scenarios: offsets apply per present field and stay in physical range
   const partial = applyScenarioOffset({ temp: 22 } as { temp?: number; rh?: number }, off);
   assert.equal(partial.rh, undefined, "absent fields stay absent");
   assert.ok((partial.temp ?? 0) > 22);
+  // Grams and % loss are separate packet channels (mass_g vs mass).
+  assert.equal(parseSerialLine('{"mass_g":498.2}')?.massG, 498.2);
+  assert.equal(parseSerialLine('{"mass":1.2}')?.massLoss, 1.2);
+  assert.equal(parseSerialLine('{"mass":1.2}')?.massG, undefined);
 });
