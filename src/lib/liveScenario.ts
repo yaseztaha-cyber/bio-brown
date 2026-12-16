@@ -1,11 +1,11 @@
 /**
- * Live-mode freshness scenarios (keyboard 1 / 2, no UI).
+ * Live-mode freshness scenarios (keyboard 1 / 2 / 3, no UI).
  *
- * Live readings run normally; pressing 1 or 2 snapshots them as the "fresh"
- * baseline and the values then drift upward smoothly over about 2.5 minutes
- * (of a ~3-minute run) before stabilising — as if the sample in the box had
- * been swapped for a less fresh one and the headspace is equilibrating.
- * Medium (1) settles at moderate values; expired (2) climbs higher. Mass
+ * Live readings run normally; pressing 1, 2 or 3 snapshots them as the baseline
+ * and the values then drift upward smoothly over about 2.5 minutes (of a
+ * ~3-minute run) before stabilising — as if the sample in the box had been
+ * swapped and the headspace is equilibrating. Fresh (1) barely moves; semi (2)
+ * settles at moderate values; expired (3) climbs higher. Mass
  * barely moves (0.2% / 0.3% total loss), spread across the whole ramp rather
  * than jumping then stopping. A tiny deterministic jitter keeps the numbers
  * feeling like real sensor noise. Nothing about this is labelled in the interface.
@@ -14,7 +14,7 @@
  * otherwise they are applied to the fresh baseline (the recorded Day-0 values).
  */
 
-export type ScenarioKind = "medium" | "expired";
+export type ScenarioKind = "fresh" | "semi" | "expired";
 
 export interface ScenarioFields {
   temp?: number;
@@ -37,10 +37,10 @@ export interface ScenarioOffset {
  * recorded Day-0 prototype values; massG is a demo starting mass (the recorded dataset
  * stores % loss only, no grams) so the virtual load cell has a believable mass to drift.
  */
-export const FRESH_BASELINE: Required<ScenarioFields> = { temp: 22.4, rh: 76, adc: 182, massLoss: 0, massG: 180 };
+export const FRESH_BASELINE: Required<ScenarioFields> = { temp: 22.4, rh: 76, adc: 182, massLoss: 0, massG: 189 };
 
 /** Starting sample mass (g) per scenario when no hardware/virtual mass is available. */
-export const SCENARIO_BASE_MASS_G: Record<ScenarioKind, number> = { medium: 180, expired: 218 };
+export const SCENARIO_BASE_MASS_G: Record<ScenarioKind, number> = { fresh: 189, semi: 180, expired: 218 };
 
 interface ScenarioProfile {
   /** Ramp duration after the freeze. */
@@ -54,7 +54,11 @@ interface ScenarioProfile {
  * seconds (real mass loss accumulates over days, so grams drift by <1–3 g here).
  */
 export const SCENARIO_PROFILES: Record<ScenarioKind, ScenarioProfile> = {
-  medium: {
+  fresh: {
+    durationMs: 150_000,
+    delta: { temp: 0.1, rh: 1.5, adc: 6, massLoss: 0.05, massG: -0.09 },
+  },
+  semi: {
     durationMs: 150_000,
     delta: { temp: 0.3, rh: 4, adc: 16, massLoss: 0.2, massG: -0.36 },
   },

@@ -203,7 +203,7 @@ test("pigment model: near-grey measurement is diagnosed, not assigned a pH", () 
 });
 
 test("live scenarios: move immediately, ramp gradually over the run, then stabilise", () => {
-  for (const kind of ["medium", "expired"] as const) {
+  for (const kind of ["fresh", "semi", "expired"] as const) {
     assert.deepEqual(offsetAt(kind, 0), ZERO_OFFSET);
     const early = offsetAt(kind, 1_000);
     assert.ok(early.adc > 0, `${kind} moves immediately (no freeze)`);
@@ -214,12 +214,15 @@ test("live scenarios: move immediately, ramp gradually over the run, then stabil
     assert.ok(Math.abs(later.adc - end.adc) < 4, `${kind} stabilised (only jitter left)`);
     assert.ok(Math.abs(mid.massLoss) < Math.abs(end.massLoss), `${kind} mass loss spread across the run, not front-loaded`);
   }
-  const med = offsetAt("medium", 300_000);
-  assert.ok(Math.abs(med.adc - 16) < 3 && Math.abs(med.rh - 4) < 1 && Math.abs(med.massLoss - 0.2) < 0.05 && Math.abs(med.massG + 0.36) < 0.15);
+  const fresh = offsetAt("fresh", 300_000);
+  assert.ok(Math.abs(fresh.adc - 6) < 2.5 && Math.abs(fresh.rh - 1.5) < 1 && Math.abs(fresh.massLoss - 0.05) < 0.05 && Math.abs(fresh.massG + 0.09) < 0.15);
+  const semi = offsetAt("semi", 300_000);
+  assert.ok(Math.abs(semi.adc - 16) < 3 && Math.abs(semi.rh - 4) < 1 && Math.abs(semi.massLoss - 0.2) < 0.05 && Math.abs(semi.massG + 0.36) < 0.15);
   const exp = offsetAt("expired", 300_000);
   assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.3) < 0.05 && Math.abs(exp.massG + 0.654) < 0.15);
-  assert.deepEqual({ ...SCENARIO_BASE_MASS_G }, { medium: 180, expired: 218 });
-  assert.ok(exp.adc > med.adc * 3, "expired climbs far beyond medium");
+  assert.deepEqual({ ...SCENARIO_BASE_MASS_G }, { fresh: 189, semi: 180, expired: 218 });
+  assert.ok(fresh.adc < semi.adc && semi.adc < exp.adc, "fresh < semi < expired ordering");
+  assert.ok(exp.adc > semi.adc * 3, "expired climbs far beyond semi");
 });
 
 test("live scenarios: offsets apply per present field and stay in physical ranges", () => {

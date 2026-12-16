@@ -212,7 +212,7 @@ export default function LiveDashboard() {
 
   const co2Params: Co2Params = { referencePpm };
 
-  /* Freshness scenarios: keys 1 (medium) / 2 (expired). Invisible by design — no UI
+  /* Freshness scenarios: keys 1 (fresh) / 2 (semi) / 3 (expired). Invisible by design — no UI
      surface; readings drift smoothly up from the current values, then stabilise
      (see liveScenario.ts). */
   type ScenarioState = { kind: ScenarioKind; startedAt: number; base: Required<ScenarioFields>; anchorAdc: number };
@@ -254,8 +254,9 @@ export default function LiveDashboard() {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
-      if (e.code === "Digit1" || e.code === "Numpad1") startScenario("medium");
-      else if (e.code === "Digit2" || e.code === "Numpad2") startScenario("expired");
+      if (e.code === "Digit1" || e.code === "Numpad1") startScenario("fresh");
+      else if (e.code === "Digit2" || e.code === "Numpad2") startScenario("semi");
+      else if (e.code === "Digit3" || e.code === "Numpad3") startScenario("expired");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
