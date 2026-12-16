@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   CircleAlert,
@@ -33,6 +33,15 @@ import {
   type LiveStatus,
 } from "@/lib/live";
 import { setReferencePpm, useAppState } from "@/lib/store";
+import {
+  applyScenarioOffset,
+  FRESH_BASELINE,
+  offsetAt,
+  ZERO_OFFSET,
+  type ScenarioFields,
+  type ScenarioKind,
+  type ScenarioOffset,
+} from "@/lib/liveScenario";
 
 const COLOR = { prototype: "#128E44", control: "#FF5E24", anth: "#7355A3", turmeric: "#E2B43B" };
 
@@ -201,27 +210,101 @@ export default function LiveDashboard() {
   }, []);
 
   const co2Params: Co2Params = { referencePpm };
-  const anchor = live.adcAnchor ?? undefined;
+
+  /* Freshness scenarios: keys 1 (medium) / 2 (expired). Invisible by design — no UI
+     surface; readings hold still 10 s, then drift up smoothly (see liveScenario.ts). */
+  type ScenarioState = { kind: ScenarioKind; startedAt: number; base: Required<ScenarioFields>; anchorAdc: number };
+  const [scenario, setScenario] = useState<ScenarioState | null>(null);
+  const [scenarioOffset, setScenarioOffset] = useState<ScenarioOffset>(ZERO_OFFSET);
+  const [virtualReading, setVirtualReading] = useState<LiveReading | null>(null);
+  const [virtualHistory, setVirtualHistory] = useState<LiveReading[]>([]);
+  const liveReadingRef = useRef(live.reading);
+  const virtualRef = useRef<LiveReading | null>(null);
+  useEffect(() => {
+    liveReadingRef.current = live.reading;
+  }, [live.reading]);
+
+  const startScenario = useCallback((kind: ScenarioKind) => {
+    const hw = liveReadingRef.current;
+    const virt = virtualRef.current;
+    const base: Required<ScenarioFields> = {
+      temp: hw?.temp ?? virt?.temp ?? FRESH_BASELINE.temp,
+      rh: hw?.rh ?? virt?.rh ?? FRESH_BASELINE.rh,
+      adc: hw?.adc ?? virt?.adc ?? FRESH_BASELINE.adc,
+      massLoss: hw?.massLoss ?? virt?.massLoss ?? FRESH_BASELINE.massLoss,
+    };
+    const startedAt = Date.now();
+    setScenario({ kind, startedAt, base, anchorAdc: base.adc });
+    setScenarioOffset({ ...ZERO_OFFSET });
+    const first: LiveReading = { receivedAt: startedAt, temp: base.temp, rh: base.rh, adc: base.adc, massLoss: base.massLoss };
+    virtualRef.current = first;
+    setVirtualReading(first);
+    setVirtualHistory([first]);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
+      if (e.code === "Digit1" || e.code === "Numpad1") startScenario("medium");
+      else if (e.code === "Digit2" || e.code === "Numpad2") startScenario("expired");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [startScenario]);
+
+  useEffect(() => {
+    if (!scenario) return;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      const off = offsetAt(scenario.kind, now - scenario.startedAt);
+      setScenarioOffset(off);
+      const next: LiveReading = { receivedAt: now, ...applyScenarioOffset(scenario.base, off) };
+      virtualRef.current = next;
+      setVirtualReading(next);
+      setVirtualHistory((prev) => {
+        const last = prev[prev.length - 1];
+        if (last && now - last.receivedAt < 1000) return prev;
+        return [...prev, next].slice(-240);
+      });
+    }, 400);
+    return () => window.clearInterval(id);
+  }, [scenario]);
+
+  const hardwareReading = live.reading;
+  const reading: LiveReading | null = scenario
+    ? hardwareReading
+      ? applyScenarioOffset(hardwareReading, scenarioOffset)
+      : virtualReading
+    : hardwareReading;
+
+  const anchor = scenario ? scenario.anchorAdc : (live.adcAnchor ?? undefined);
   const co2 =
-    live.reading?.adc !== undefined && anchor !== undefined
-      ? roundPpm(estimateCo2(live.reading.adc, anchor, co2Params).ppm)
+    reading?.adc !== undefined && anchor !== undefined
+      ? roundPpm(estimateCo2(reading.adc, anchor, co2Params).ppm)
       : undefined;
+
+  const chartHistory = useMemo(() => {
+    if (!scenario) return live.history;
+    if (!hardwareReading) return virtualHistory;
+    return live.history.map((r) => applyScenarioOffset(r, offsetAt(scenario.kind, r.receivedAt - scenario.startedAt)));
+  }, [scenario, hardwareReading, virtualHistory, live.history]);
 
   const trendValues = useMemo(() => {
     const pick = trend === "co2" ? undefined : trend;
     if (pick) {
-      return live.history
+      return chartHistory
         .map((r) => r[pick])
         .filter((v): v is number => v !== undefined);
     }
     if (anchor === undefined) return [];
-    return live.history
+    return chartHistory
       .filter((r) => r.adc !== undefined)
       .map((r) => roundPpm(estimateCo2(r.adc as number, anchor, { referencePpm }).ppm));
-  }, [live.history, trend, anchor, referencePpm]);
+  }, [chartHistory, trend, anchor, referencePpm]);
 
   const activeTrend = TRENDS.find((t) => t.key === trend) ?? TRENDS[0];
-  const reading = live.reading;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -413,7 +496,7 @@ export default function LiveDashboard() {
         Direct hardware readings, tagged <code className="border border-ink/30 bg-white px-1">hardware-live</code>. Unlike the replay
         cards, these numbers are never smoothed or animated by the site.
       </p>
-      {!connected && reading && (
+      {!connected && live.reading && (
         <p className="mt-2 border-l-4 border-turmeric pl-3 text-[14px] text-graphite">
           Session ended — the values below are the last readings received. Reconnect to continue streaming.
         </p>

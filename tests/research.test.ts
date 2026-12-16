@@ -22,6 +22,7 @@ import {
 } from "../src/data/research.ts";
 import { hexToRgb, rgbToHsv, rgbToLab } from "../src/lib/color.ts";
 import { estimatePigmentPh } from "../src/lib/pigmentModel.ts";
+import { applyScenarioOffset, offsetAt, SCENARIO_FREEZE_MS, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
 
 test("reported endpoints: exact values from the results document", () => {
   assert.deepEqual(REPORTED_ENDPOINTS.massLossPct120h, { prototype: 2.4, unwrapped: 11.8 });
@@ -198,4 +199,32 @@ test("pigment model: near-grey measurement is diagnosed, not assigned a pH", () 
   assert.equal(est.quality, "no reliable match");
   assert.match(est.unreliableReason ?? "", /nearly grey/);
   assert.match(est.unreliableReason ?? "", /tighter box/);
+});
+
+test("live scenarios: exactly frozen for 10 s, then a smooth ramp to the profile", () => {
+  assert.equal(SCENARIO_FREEZE_MS, 10_000);
+  for (const kind of ["medium", "expired"] as const) {
+    assert.deepEqual(offsetAt(kind, 0), ZERO_OFFSET);
+    assert.deepEqual(offsetAt(kind, 9_999), ZERO_OFFSET, `${kind} unchanged during freeze`);
+    const mid = offsetAt(kind, SCENARIO_FREEZE_MS + 5_000);
+    assert.ok(mid.adc > 0 && mid.rh > 0, `${kind} moving just after freeze`);
+    const end = offsetAt(kind, SCENARIO_FREEZE_MS + 120_000);
+    assert.ok(end.adc > mid.adc, `${kind} still rising toward its target`);
+  }
+  const med = offsetAt("medium", SCENARIO_FREEZE_MS + 120_000);
+  assert.ok(Math.abs(med.adc - 38) < 3 && Math.abs(med.rh - 9) < 1 && Math.abs(med.massLoss - 1.4) < 0.1);
+  const exp = offsetAt("expired", SCENARIO_FREEZE_MS + 120_000);
+  assert.ok(Math.abs(exp.adc - 178) < 3 && Math.abs(exp.rh - 19) < 1 && Math.abs(exp.massLoss - 4.3) < 0.1);
+  assert.ok(exp.adc > med.adc * 3, "expired climbs far beyond medium");
+});
+
+test("live scenarios: offsets apply per present field and stay in physical ranges", () => {
+  const off = offsetAt("expired", SCENARIO_FREEZE_MS + 60_000);
+  const applied = applyScenarioOffset({ temp: 22.4, rh: 95, adc: 1000, massLoss: 99 }, off);
+  assert.equal(applied.rh !== undefined && applied.rh <= 100, true);
+  assert.ok((applied.adc ?? 0) <= 1023);
+  assert.ok((applied.massLoss ?? 0) <= 100);
+  const partial = applyScenarioOffset({ temp: 22 } as { temp?: number; rh?: number }, off);
+  assert.equal(partial.rh, undefined, "absent fields stay absent");
+  assert.ok((partial.temp ?? 0) > 22);
 });
