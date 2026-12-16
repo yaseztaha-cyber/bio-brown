@@ -2,4 +2,4 @@
 :HC["/",""]
 :HL["/bio-brown/images/cauliflower-field.jpg","image",{"imageSrcSet":"/bio-brown/images/cauliflower-field-sm.jpg 640w, /bio-brown/images/cauliflower-field.jpg 1400w","imageSizes":"(min-width: 1024px) 40vw, 90vw","fetchPriority":"high"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"XB4jXnHGXWdBWkKO0Vy-D","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"pDcnyrYBrxy_C5BfCnqVY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
