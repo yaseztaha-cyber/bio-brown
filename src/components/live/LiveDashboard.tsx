@@ -212,7 +212,8 @@ export default function LiveDashboard() {
   const co2Params: Co2Params = { referencePpm };
 
   /* Freshness scenarios: keys 1 (medium) / 2 (expired). Invisible by design — no UI
-     surface; readings hold still 10 s, then drift up smoothly (see liveScenario.ts). */
+     surface; readings drift smoothly up from the current values, then stabilise
+     (see liveScenario.ts). */
   type ScenarioState = { kind: ScenarioKind; startedAt: number; base: Required<ScenarioFields>; anchorAdc: number };
   const [scenario, setScenario] = useState<ScenarioState | null>(null);
   const [scenarioOffset, setScenarioOffset] = useState<ScenarioOffset>(ZERO_OFFSET);

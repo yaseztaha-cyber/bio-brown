@@ -22,7 +22,7 @@ import {
 } from "../src/data/research.ts";
 import { hexToRgb, rgbToHsv, rgbToLab } from "../src/lib/color.ts";
 import { estimatePigmentPh } from "../src/lib/pigmentModel.ts";
-import { applyScenarioOffset, offsetAt, SCENARIO_FREEZE_MS, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
+import { applyScenarioOffset, offsetAt, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
 import { parseSerialLine } from "../src/lib/live.ts";
 
 test("reported endpoints: exact values from the results document", () => {
@@ -202,25 +202,27 @@ test("pigment model: near-grey measurement is diagnosed, not assigned a pH", () 
   assert.match(est.unreliableReason ?? "", /tighter box/);
 });
 
-test("live scenarios: exactly frozen for 10 s, then a smooth ramp to the profile", () => {
-  assert.equal(SCENARIO_FREEZE_MS, 10_000);
+test("live scenarios: move immediately, ramp gradually over the run, then stabilise", () => {
   for (const kind of ["medium", "expired"] as const) {
     assert.deepEqual(offsetAt(kind, 0), ZERO_OFFSET);
-    assert.deepEqual(offsetAt(kind, 9_999), ZERO_OFFSET, `${kind} unchanged during freeze`);
-    const mid = offsetAt(kind, SCENARIO_FREEZE_MS + 5_000);
-    assert.ok(mid.adc > 0 && mid.rh > 0, `${kind} moving just after freeze`);
-    const end = offsetAt(kind, SCENARIO_FREEZE_MS + 120_000);
-    assert.ok(end.adc > mid.adc, `${kind} still rising toward its target`);
+    const early = offsetAt(kind, 1_000);
+    assert.ok(early.adc > 0, `${kind} moves immediately (no freeze)`);
+    const mid = offsetAt(kind, 75_000);
+    const end = offsetAt(kind, 300_000);
+    assert.ok(mid.adc > early.adc && end.adc > mid.adc, `${kind} keeps rising through the run`);
+    const later = offsetAt(kind, 600_000);
+    assert.ok(Math.abs(later.adc - end.adc) < 4, `${kind} stabilised (only jitter left)`);
+    assert.ok(Math.abs(mid.massLoss) < Math.abs(end.massLoss), `${kind} mass loss spread across the run, not front-loaded`);
   }
-  const med = offsetAt("medium", SCENARIO_FREEZE_MS + 120_000);
-  assert.ok(Math.abs(med.adc - 16) < 3 && Math.abs(med.rh - 4) < 1 && Math.abs(med.massLoss - 0.16) < 0.1 && Math.abs(med.massG + 0.8) < 0.2);
-  const exp = offsetAt("expired", SCENARIO_FREEZE_MS + 120_000);
-  assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.5) < 0.1 && Math.abs(exp.massG + 2.5) < 0.2);
+  const med = offsetAt("medium", 300_000);
+  assert.ok(Math.abs(med.adc - 16) < 3 && Math.abs(med.rh - 4) < 1 && Math.abs(med.massLoss - 0.2) < 0.05 && Math.abs(med.massG + 0.36) < 0.15);
+  const exp = offsetAt("expired", 300_000);
+  assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.3) < 0.05 && Math.abs(exp.massG + 0.54) < 0.15);
   assert.ok(exp.adc > med.adc * 3, "expired climbs far beyond medium");
 });
 
 test("live scenarios: offsets apply per present field and stay in physical ranges", () => {
-  const off = offsetAt("expired", SCENARIO_FREEZE_MS + 60_000);
+  const off = offsetAt("expired", 120_000);
   const applied = applyScenarioOffset({ temp: 22.4, rh: 95, adc: 1000, massLoss: 99 }, off);
   assert.equal(applied.rh !== undefined && applied.rh <= 100, true);
   assert.ok((applied.adc ?? 0) <= 1023);
