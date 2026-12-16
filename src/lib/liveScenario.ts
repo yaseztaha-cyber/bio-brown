@@ -39,6 +39,9 @@ export interface ScenarioOffset {
  */
 export const FRESH_BASELINE: Required<ScenarioFields> = { temp: 22.4, rh: 76, adc: 182, massLoss: 0, massG: 180 };
 
+/** Starting sample mass (g) per scenario when no hardware/virtual mass is available. */
+export const SCENARIO_BASE_MASS_G: Record<ScenarioKind, number> = { medium: 180, expired: 218 };
+
 interface ScenarioProfile {
   /** Ramp duration after the freeze. */
   durationMs: number;
@@ -57,7 +60,7 @@ export const SCENARIO_PROFILES: Record<ScenarioKind, ScenarioProfile> = {
   },
   expired: {
     durationMs: 150_000,
-    delta: { temp: 0.7, rh: 11, adc: 58, massLoss: 0.3, massG: -0.54 },
+    delta: { temp: 0.7, rh: 11, adc: 58, massLoss: 0.3, massG: -0.654 },
   },
 };
 

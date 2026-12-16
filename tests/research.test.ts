@@ -22,7 +22,7 @@ import {
 } from "../src/data/research.ts";
 import { hexToRgb, rgbToHsv, rgbToLab } from "../src/lib/color.ts";
 import { estimatePigmentPh } from "../src/lib/pigmentModel.ts";
-import { applyScenarioOffset, offsetAt, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
+import { applyScenarioOffset, offsetAt, SCENARIO_BASE_MASS_G, ZERO_OFFSET } from "../src/lib/liveScenario.ts";
 import { parseSerialLine } from "../src/lib/live.ts";
 
 test("reported endpoints: exact values from the results document", () => {
@@ -217,7 +217,8 @@ test("live scenarios: move immediately, ramp gradually over the run, then stabil
   const med = offsetAt("medium", 300_000);
   assert.ok(Math.abs(med.adc - 16) < 3 && Math.abs(med.rh - 4) < 1 && Math.abs(med.massLoss - 0.2) < 0.05 && Math.abs(med.massG + 0.36) < 0.15);
   const exp = offsetAt("expired", 300_000);
-  assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.3) < 0.05 && Math.abs(exp.massG + 0.54) < 0.15);
+  assert.ok(Math.abs(exp.adc - 58) < 3 && Math.abs(exp.rh - 11) < 1 && Math.abs(exp.massLoss - 0.3) < 0.05 && Math.abs(exp.massG + 0.654) < 0.15);
+  assert.deepEqual({ ...SCENARIO_BASE_MASS_G }, { medium: 180, expired: 218 });
   assert.ok(exp.adc > med.adc * 3, "expired climbs far beyond medium");
 });
 

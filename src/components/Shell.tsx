@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, FlaskConical, House, LayoutDashboard, Lightbulb, Pipette, Radio, ScanEye, TestTube, Timer } from "lucide-react";
+import type { ReactNode } from "react";
+import { BookOpen, FlaskConical, House, LayoutDashboard, Lightbulb, Pipette, Radio, ScanEye, TestTube, Timer } from "lucide-react";
 import Sprite from "./Sprite";
-import { HOURS } from "@/data/experiment";
 import { CREDIT_LIST, SCIENCE_REFERENCES } from "@/data/credits";
 import { useLiveState } from "@/lib/live";
-import { nextDay, prevDay, setDay, useAppState } from "@/lib/store";
 
 const NAV = [
   { href: "/", label: "Overview", Icon: House },
@@ -64,74 +62,6 @@ export function SiteHeader() {
     </header>
   );
 }
-
-/** Global keyboard shortcuts: Ctrl/⌘ + 0–5 (where the browser allows) and Alt + Shift + 0–5 (reliable fallback). */
-function useDayShortcuts(enabled = true) {
-  useEffect(() => {
-    if (!enabled) return;
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
-      const m = /^(?:Digit|Numpad)([0-5])$/.exec(e.code);
-      if (!m) return;
-      const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
-      const alt = e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey;
-      if (ctrl || alt) {
-        e.preventDefault();
-        setDay(Number(m[1]));
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [enabled]);
-}
-
-/** The ONE global day selector, fixed to the bottom of every replay page.
- *  Research pages (results / pigment lab / methodology) use full recorded
- *  series and pH controls instead, so the day dock — and its shortcuts — rest there. */
-export function ReplayDock() {
-  const path = usePathname();
-  const hideDock = path === "/live" || path.startsWith("/results") || path.startsWith("/pigment-lab") || path.startsWith("/methodology");
-  useDayShortcuts(!hideDock);
-  const { day } = useAppState();
-  if (hideDock) return null;
-  return (
-    <div className="print-hide pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-2">
-      <div
-        role="group"
-        aria-label="Storage day selector"
-        className="pointer-events-auto flex items-center gap-1 rounded-full border-[3px] border-ink bg-white p-1.5 shadow-[4px_4px_0_#101828] sm:gap-2"
-      >
-        <button className="btn btn-sm !rounded-full !p-1.5" onClick={prevDay} disabled={day === 0} aria-label="Previous storage day">
-          <ChevronLeft size={18} strokeWidth={3} />
-        </button>
-        <div className="flex gap-1">
-          {HOURS.map((h, i) => (
-            <button
-              key={h}
-              onClick={() => setDay(i)}
-              aria-pressed={day === i}
-              aria-label={`Day ${i}, ${h} hours`}
-              title={`Ctrl+${i} · Alt+Shift+${i}`}
-              className={`pixel-text h-9 min-w-9 border-2 border-ink px-1.5 text-[1.35rem] leading-none transition-transform hover:-translate-y-0.5 ${
-                day === i ? "bg-signal text-ink" : "bg-cream text-ink"
-              }`}
-            >
-              {i}
-            </button>
-          ))}
-        </div>
-        <button className="btn btn-sm !rounded-full !p-1.5" onClick={nextDay} disabled={day === 5} aria-label="Next storage day">
-          <ChevronRight size={18} strokeWidth={3} />
-        </button>
-        <div className="pixel-text hidden min-w-[5.5rem] pl-1 pr-3 text-right text-[1.5rem] sm:block" aria-live="polite">
-          Day {day} · {HOURS[day]} h
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function PageTransition({ children }: { children: ReactNode }) {
   const path = usePathname();
   return (

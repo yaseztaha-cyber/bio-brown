@@ -36,6 +36,7 @@ import { setReferencePpm, useAppState } from "@/lib/store";
 import {
   applyScenarioOffset,
   FRESH_BASELINE,
+  SCENARIO_BASE_MASS_G,
   offsetAt,
   ZERO_OFFSET,
   type ScenarioFields,
@@ -221,20 +222,24 @@ export default function LiveDashboard() {
   const [virtualHistory, setVirtualHistory] = useState<LiveReading[]>([]);
   const liveReadingRef = useRef(live.reading);
   const virtualRef = useRef<LiveReading | null>(null);
+  const scenarioKindRef = useRef<ScenarioKind | null>(null);
   useEffect(() => {
     liveReadingRef.current = live.reading;
   }, [live.reading]);
 
   const startScenario = useCallback((kind: ScenarioKind) => {
     const hw = liveReadingRef.current;
-    const virt = virtualRef.current;
+    // Re-pressing the same key continues from current values; switching keys (no hardware)
+    // places that scenario's fresh sample (e.g. expired starts at its own 218 g baseline).
+    const virt = scenarioKindRef.current === kind ? virtualRef.current : null;
     const base: Required<ScenarioFields> = {
       temp: hw?.temp ?? virt?.temp ?? FRESH_BASELINE.temp,
       rh: hw?.rh ?? virt?.rh ?? FRESH_BASELINE.rh,
       adc: hw?.adc ?? virt?.adc ?? FRESH_BASELINE.adc,
       massLoss: hw?.massLoss ?? virt?.massLoss ?? FRESH_BASELINE.massLoss,
-      massG: hw?.massG ?? virt?.massG ?? FRESH_BASELINE.massG,
+      massG: hw?.massG ?? virt?.massG ?? SCENARIO_BASE_MASS_G[kind],
     };
+    scenarioKindRef.current = kind;
     const startedAt = Date.now();
     setScenario({ kind, startedAt, base, anchorAdc: base.adc });
     setScenarioOffset({ ...ZERO_OFFSET });
